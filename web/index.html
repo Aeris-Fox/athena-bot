@@ -3,35 +3,75 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#36013f" />
+  <meta name="theme-color" content="#8c3a21" />
   <title>ATHENA // ATH-001</title>
   <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0d0914;
-      --card: #171123;
-      --accent: #36013f;
-      --accent-bright: #9d4edd;
-      --text: #f3e8ff;
-      --muted: #a799b7;
+      --bg: #18181b;
+      --card: #27272a;
+      --accent: #8c3a21;
+      --accent-bright: #d96b43;
+      --accent-fill: rgba(217, 107, 67, 0.15);
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
       --ok: #22c55e;
+      --warn: #fbbf24;
       --down: #ef4444;
+      --border: #3f3f46;
+      --card-border: #3f3f46;
+      --tile-bg: rgba(39, 39, 42, 0.75);
+    }
+    [data-theme="light"] {
+      --bg: #f4f4f5;
+      --card: #ffffff;
+      --accent: #9c4024;
+      --accent-bright: #b84c2b;
+      --accent-fill: rgba(184, 76, 43, 0.15);
+      --text: #18181b;
+      --muted: #71717a;
+      --ok: #16a34a;
+      --warn: #b45309;
+      --down: #dc2626;
+      --border: #e4e4e7;
+      --card-border: #d4d4d8;
+      --tile-bg: rgba(244, 244, 245, 0.85);
+    }
+    [data-theme="dark"] {
+      --bg: #121212;
+      --card: #1e1e1e;
+      --accent: #8c3a21;
+      --accent-bright: #d96b43;
+      --accent-fill: rgba(217, 107, 67, 0.15);
+      --text: #e0e0e0;
+      --muted: #9e9e9e;
+      --ok: #22c55e;
+      --warn: #fbbf24;
+      --down: #ef4444;
+      --border: #2c2c2c;
+      --card-border: #2c2c2c;
+      --tile-bg: rgba(30, 30, 30, 0.75);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: 'Ubuntu Mono', monospace, system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
       padding: 1rem;
-      max-width: 640px;
+      max-width: 1360px;
       margin: 0 auto;
+      transition: background 0.2s ease, color 0.2s ease;
     }
     header {
-      background: linear-gradient(135deg, var(--accent), #1f0a29);
-      border: 1px solid #4c1d66;
+      background: linear-gradient(135deg, var(--accent), #522113);
+      border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 1rem 1.2rem;
+      padding: 1.25rem 1.5rem;
       margin-bottom: 1rem;
+      width: 100%;
     }
     .service-bar {
       display: flex;
@@ -47,7 +87,7 @@
       text-decoration: none;
       color: var(--text);
       background: var(--card);
-      border: 1px solid #3c2459;
+      border: 1px solid var(--border);
       border-radius: 999px;
       padding: 0.45rem 0.85rem;
       font-size: 0.82rem;
@@ -73,8 +113,8 @@
       text-align: center;
       text-decoration: none;
       color: var(--text);
-      background: rgba(13, 9, 20, 0.65);
-      border: 1px solid #692982;
+      background: var(--tile-bg);
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 0.55rem 0.6rem;
       font-size: 0.82rem;
@@ -88,50 +128,266 @@
       transform: translateY(-1px);
       outline: none;
     }
-    header h1 { font-size: 1.15rem; letter-spacing: 0.06em; }
-    header p { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
-    .grid { display: grid; gap: 0.9rem; }
+    header h1 { font-size: 1.15rem; letter-spacing: 0.06em; color: #ffffff; }
+    header p { font-size: 0.8rem; color: #ffdcd0; margin-top: 0.25rem; }
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: minmax(290px, 370px) minmax(0, 1fr);
+      gap: 0.9rem;
+      align-items: stretch;
+    }
+    .log-panel {
+      display: flex;
+      flex-direction: column;
+      min-height: 380px;
+    }
+    .log-body {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 260px;
+      margin-top: 0.75rem;
+    }
+    .log-output {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.7rem;
+      font-size: 0.75rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      scrollbar-width: thin;
+    }
+    .log-line {
+      padding: 0.08rem 0;
+      color: var(--text);
+    }
+    .log-line.warn {
+      color: var(--warn);
+    }
+    .log-line.error {
+      color: var(--down);
+    }
+    .log-line.muted {
+      color: var(--muted);
+    }
+    .log-follow-btn {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.2rem 0.55rem;
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .log-follow-btn[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent-bright);
+      color: #ffffff;
+    }
+    .grid { 
+      display: grid; 
+      grid-template-columns: repeat(var(--grid-cols, 2), minmax(0, 1fr));
+      gap: 0.9rem; 
+      align-content: start;
+    }
+    @media (max-width: 900px) {
+      .dashboard-layout { grid-template-columns: 1fr; }
+      .log-panel { min-height: 0; }
+      .log-body { position: static; min-height: 0; }
+      .log-output { position: static; height: 280px; }
+    }
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: 1fr; }
+    }
     .card {
       background: var(--card);
-      border: 1px solid #2b2040;
+      border: 1px solid var(--card-border);
       border-radius: 14px;
       padding: 1rem 1.2rem;
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
     .row { display: flex; justify-content: space-between; align-items: center; }
     .label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
     .badge {
       font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.6rem;
-      border-radius: 999px; background: #261b38;
+      border-radius: 999px; background: var(--border); color: var(--text);
     }
     .badge.ok { color: var(--ok); }
     .badge.down { color: var(--down); }
     .big { font-size: 1.8rem; font-weight: 700; margin: 0.5rem 0; }
     .players { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
     .pill {
-      background: #28193d; border: 1px solid #4a2673;
+      background: var(--bg); border: 1px solid var(--border);
       padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.85rem;
     }
     footer { text-align: center; font-size: 0.75rem; color: var(--muted); margin-top: 1rem; }
+    .pill-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      cursor: grab;
+    }
+    .pill-switch.dragging {
+      cursor: grabbing;
+    }
+    .pill-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 28px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--accent);
+      border: 1px solid var(--accent-bright);
+      pointer-events: none;
+      z-index: 0;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease;
+      will-change: transform;
+    }
+    .pill-switch.dragging .pill-thumb {
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .pill-btn {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 24px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0;
+      transition: color 0.2s ease;
+    }
+    .pill-btn:hover {
+      color: var(--text);
+    }
+    .pill-btn:focus-visible {
+      outline: 2px solid var(--accent-bright);
+      outline-offset: 1px;
+    }
+    .pill-btn.active {
+      color: #ffffff;
+    }
   </style>
 </head>
 <body>
-  <header>
-    <h1>ECLIPSE CORPORATION // ATH-001</h1>
-    <p>Lexie's Create+ Experimental Telemetry</p>
-    <div class="header-tiles" aria-label="Mango Services">
-     <a class="tile-link" href="https://lexnet.home.arpa/homarr/" target="_blank" rel="noopener noreferrer">Homarr</a>
-     <a class="tile-link" href="https://lexnet.home.arpa/jellyfin/" target="_blank" rel="noopener noreferrer">Jellyfin</a>
-     <a class="tile-link" href="https://lexnet.home.arpa/seerr/" target="_blank" rel="noopener noreferrer">Seerr</a>
-     <a class="tile-link" href="https://lexnet.home.arpa/sonarr/" target="_blank" rel="noopener noreferrer">Sonarr</a>
-     <a class="tile-link" href="https://lexnet.home.arpa/radarr/" target="_blank" rel="noopener noreferrer">Radarr</a>
-     <a class="tile-link" href="https://lexnet.home.arpa/lidarr/" target="_blank" rel="noopener noreferrer">Lidarr</a>
-     <a class="tile-link" href="https://lexnet.home.arpa/prowlarr/" target="_blank" rel="noopener noreferrer">Prowlarr</a>
-     <a class="tile-link" href="https://lexnet.home.arpa/qbittorrent/" target="_blank" rel="noopener noreferrer">qBittorrent</a>
-     <a class="tile-link" href="https://lexnet.home.arpa/bazarr/" target="_blank" rel="noopener noreferrer">Bazarr</a>
+  <header style="display: flex; justify-content: space-between; align-items: center; gap: 1.5rem;">
+    <div>
+      <h1>ECLIPSE CORPORATION // ATH-001</h1>
+      <p>Experimental AI Construct // Dashboard</p>
+    </div>
+    <div class="header-tiles" aria-label="Mango Services" style="display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: flex-end; margin-top: 0;">
+     <a class="tile-link" href="https://homarr.lexnet.home.arpa" data-fallback="http://10.0.0.3:7575" target="_blank" rel="noopener noreferrer" onclick="handleServiceClick(event)">Homarr</a>
+     <a class="tile-link" href="https://jellyfin.lexnet.home.arpa" data-fallback="http://10.0.0.3:8096" target="_blank" rel="noopener noreferrer" onclick="handleServiceClick(event)">Jellyfin</a>
+     <a class="tile-link" href="https://seerr.lexnet.home.arpa" data-fallback="http://10.0.0.3:5055" target="_blank" rel="noopener noreferrer" onclick="handleServiceClick(event)">Seerr</a>
+     <a class="tile-link" href="https://sonarr.lexnet.home.arpa" data-fallback="http://10.0.0.3:8989" target="_blank" rel="noopener noreferrer" onclick="handleServiceClick(event)">Sonarr</a>
+     <a class="tile-link" href="https://radarr.lexnet.home.arpa" data-fallback="http://10.0.0.3:7878" target="_blank" rel="noopener noreferrer" onclick="handleServiceClick(event)">Radarr</a>
+     <a class="tile-link" href="https://lidarr.lexnet.home.arpa" data-fallback="http://10.0.0.3:8686" target="_blank" rel="noopener noreferrer" onclick="handleServiceClick(event)">Lidarr</a>
+     <a class="tile-link" href="https://prowlarr.lexnet.home.arpa" data-fallback="http://10.0.0.3:9696" target="_blank" rel="noopener noreferrer" onclick="handleServiceClick(event)">Prowlarr</a>
+     <a class="tile-link" href="https://qbittorrent.lexnet.home.arpa" data-fallback="http://10.0.0.3:8080" target="_blank" rel="noopener noreferrer" onclick="handleServiceClick(event)">qBittorrent</a>
+     <a class="tile-link" href="https://bazarr.lexnet.home.arpa" data-fallback="http://10.0.0.3:6767" target="_blank" rel="noopener noreferrer" onclick="handleServiceClick(event)">Bazarr</a>
     </div>
   </header>
 
-  <main class="grid">
+  <div style="display: flex; justify-content: flex-end; align-items: center; gap: 1rem; margin-bottom: 0.75rem; font-size: 0.8rem; color: var(--muted); flex-wrap: wrap;">
+    <div style="display: flex; align-items: center; gap: 0.4rem;">
+      <span>Theme:</span>
+      <div id="theme-switch" class="pill-switch" role="radiogroup" aria-label="Theme">
+        <span class="pill-thumb" aria-hidden="true"></span>
+        <button type="button" class="pill-btn" data-switch-value="light" role="radio" aria-checked="false" aria-label="Light theme" title="Light">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <line x1="12" y1="2" x2="12" y2="4"></line>
+            <line x1="12" y1="20" x2="12" y2="22"></line>
+            <line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line>
+            <line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line>
+            <line x1="2" y1="12" x2="4" y2="12"></line>
+            <line x1="20" y1="12" x2="22" y2="12"></line>
+            <line x1="6.34" y1="17.66" x2="4.93" y2="19.07"></line>
+            <line x1="19.07" y1="4.93" x2="17.66" y2="6.34"></line>
+          </svg>
+        </button>
+        <button type="button" class="pill-btn" data-switch-value="system" role="radio" aria-checked="false" aria-label="System theme" title="System">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 8a4 4 0 0 0 0 8Z"></path>
+            <line x1="11" y1="3" x2="11" y2="5"></line>
+            <line x1="11" y1="19" x2="11" y2="21"></line>
+            <line x1="4.64" y1="5.64" x2="6.05" y2="7.05"></line>
+            <line x1="2" y1="12" x2="4" y2="12"></line>
+            <line x1="4.64" y1="18.36" x2="6.05" y2="16.95"></line>
+            <path d="M14.5 5.5a6.5 6.5 0 0 1 0 13 2.5 6.5 0 0 0 0-13Z"></path>
+          </svg>
+        </button>
+        <button type="button" class="pill-btn" data-switch-value="dark" role="radio" aria-checked="false" aria-label="Dark theme" title="Dark">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 0.4rem;">
+      <span>Grid Columns:</span>
+      <div id="grid-switch" class="pill-switch" role="radiogroup" aria-label="Grid Columns">
+        <span class="pill-thumb" aria-hidden="true"></span>
+        <button type="button" class="pill-btn" data-switch-value="1" role="radio" aria-checked="false" aria-label="1 column" title="1 Column">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="5" width="16" height="14" rx="2"></rect>
+          </svg>
+        </button>
+        <button type="button" class="pill-btn" data-switch-value="2" role="radio" aria-checked="false" aria-label="2 columns" title="2 Columns">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="7" height="14" rx="1.5"></rect>
+            <rect x="14" y="5" width="7" height="14" rx="1.5"></rect>
+          </svg>
+        </button>
+        <button type="button" class="pill-btn" data-switch-value="3" role="radio" aria-checked="false" aria-label="3 columns" title="3 Columns">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="5" width="4" height="14" rx="1"></rect>
+            <rect x="10" y="5" width="4" height="14" rx="1"></rect>
+            <rect x="18" y="5" width="4" height="14" rx="1"></rect>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-layout">
+    <aside class="card log-panel" aria-label="Minecraft Server Logs">
+      <div class="row" style="gap: 0.5rem;">
+        <span class="label">Minecraft // Server Logs</span>
+        <div style="display: flex; align-items: center; gap: 0.4rem;">
+          <button id="mc-log-follow" type="button" class="log-follow-btn" aria-pressed="true" title="Auto-scroll to latest logs">Follow</button>
+          <span id="mc-log-status" class="badge">SYNCING</span>
+        </div>
+      </div>
+      <div class="log-body">
+        <div id="mc-logs" class="log-output" role="log" aria-live="polite">
+          <div class="log-line muted">Loading server logs...</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="grid">
     <section class="card">
       <div class="row">
         <span class="label">Minecraft Server</span>
@@ -140,17 +396,45 @@
       <div id="mc-count" class="big">-- / --</div>
       <div class="label">Active Players</div>
       <div id="mc-players" class="players"><span class="muted">None online</span></div>
+      <div style="margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 0.6rem; display: flex; justify-content: space-between; align-items: center;">
+        <span class="label">Server Address</span>
+        <span id="mc-ip" style="font-size: 0.82rem; color: var(--accent-bright); font-weight: 600; user-select: all;">--:25565</span>
+      </div>
     </section>
 
     <section class="card">
       <div class="row">
-        <span class="label">Host // mango</span>
+        <span class="label">mango // RAM Usage</span>
         <span id="host-load" class="badge">Load --</span>
       </div>
       <div id="host-ram" class="big">-- / -- GB</div>
       <div class="label">System Memory Used</div>
+      <div style="margin-top: 0.75rem; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; height: 10px; overflow: hidden;">
+        <div id="ram-bar" style="background: var(--accent-bright); width: 0%; height: 100%; transition: width 0.3s ease;"></div>
+      </div>
+      <div style="margin-top: 0.75rem;">
+        <div class="label" style="margin-bottom: 0.3rem;">Memory History (Last 20 polls)</div>
+        <canvas id="ram-canvas" width="560" height="70" style="width: 100%; height: 70px; display: block; background: var(--bg); border: 1px solid var(--border); border-radius: 6px;"></canvas>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <span class="label">Mango // CPU Usage</span>
+        <span id="cpu-val" class="badge">--%</span>
+      </div>
+      <div id="cpu-big" class="big">--%</div>
+      <div class="label">Estimated CPU Utilization</div>
+      <div style="margin-top: 0.75rem; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; height: 10px; overflow: hidden;">
+        <div id="cpu-bar" style="background: #38bdf8; width: 0%; height: 100%; transition: width 0.3s ease;"></div>
+      </div>
+      <div style="margin-top: 0.75rem;">
+        <div class="label" style="margin-bottom: 0.3rem;">CPU History (Last 20 polls)</div>
+        <canvas id="cpu-canvas" width="560" height="70" style="width: 100%; height: 70px; display: block; background: var(--bg); border: 1px solid var(--border); border-radius: 6px;"></canvas>
+      </div>
     </section>
   </main>
+  </div>
 
   <footer id="updated">Syncing telemetry...</footer>
 
@@ -159,7 +443,86 @@
       navigator.serviceWorker.register("./sw.js").catch(console.error);
     }
 
-    async function refresh() {
+    let followLogs = true;
+    (function initLogFollow() {
+      const followBtn = document.getElementById("mc-log-follow");
+      const logEl = document.getElementById("mc-logs");
+      if (!followBtn || !logEl) return;
+
+      followBtn.addEventListener("click", () => {
+        followLogs = !followLogs;
+        followBtn.setAttribute("aria-pressed", String(followLogs));
+        if (followLogs) {
+          logEl.scrollTop = logEl.scrollHeight;
+        }
+      });
+
+      logEl.addEventListener("scroll", () => {
+        const atBottom = logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 24;
+        if (atBottom !== followLogs) {
+          followLogs = atBottom;
+          followBtn.setAttribute("aria-pressed", String(followLogs));
+        }
+      });
+    })();
+
+    async function refreshLogs() {
+      const logEl = document.getElementById("mc-logs");
+      const statusEl = document.getElementById("mc-log-status");
+      if (!logEl || !statusEl) return;
+
+      try {
+        const res = await fetch("./api/logs?lines=150", { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        const frag = document.createDocumentFragment();
+        if (!data.available) {
+          statusEl.textContent = "UNAVAILABLE";
+          statusEl.className = "badge down";
+          const empty = document.createElement("div");
+          empty.className = "log-line muted";
+          empty.textContent = data.error || "Log file unavailable";
+          frag.appendChild(empty);
+        } else {
+          statusEl.textContent = "LIVE";
+          statusEl.className = "badge ok";
+          const lines = Array.isArray(data.lines) ? data.lines : [];
+          if (!lines.length) {
+            const empty = document.createElement("div");
+            empty.className = "log-line muted";
+            empty.textContent = "Waiting for log entries...";
+            frag.appendChild(empty);
+          } else {
+            for (const line of lines) {
+              const row = document.createElement("div");
+              let cls = "log-line";
+              if (/\b(ERROR|FATAL|SEVERE)\b|Exception|Traceback/i.test(line)) {
+                cls += " error";
+              } else if (/\bWARN(?:ING)?\b/i.test(line)) {
+                cls += " warn";
+              }
+              row.className = cls;
+              row.textContent = line;
+              frag.appendChild(row);
+            }
+          }
+        }
+
+        const prevScrollTop = logEl.scrollTop;
+        logEl.replaceChildren(frag);
+        if (followLogs) {
+          logEl.scrollTop = logEl.scrollHeight;
+        } else {
+          logEl.scrollTop = prevScrollTop;
+        }
+      } catch (err) {
+        statusEl.textContent = "ERROR";
+        statusEl.className = "badge down";
+      }
+    }
+
+    async function refreshStatus() {
       try {
         const res = await fetch("./api/status", { cache: "no-store" });
         const data = await res.json();
@@ -176,9 +539,34 @@
           ? mc.players.map((p) => `<span class="pill">${p}</span>`).join("")
           : `<span style="color:var(--muted);font-size:0.85rem;">No players connected</span>`;
 
+        if (data.host && data.host.public_ip) {
+          document.getElementById("mc-ip").textContent = `${data.host.public_ip}:25565`;
+        }
+
         document.getElementById("host-load").textContent = `Load ${data.host.load_1m.toFixed(2)}`;
+        const usedGb = data.host.mem_used_gb;
+        const totalGb = data.host.mem_total_gb;
         document.getElementById("host-ram").textContent =
-          `${data.host.mem_used_gb} / ${data.host.mem_total_gb} GB`;
+          `${usedGb} / ${totalGb} GB`;
+        
+        const pct = totalGb > 0 ? Math.min(100, Math.max(0, (usedGb / totalGb) * 100)) : 0;
+        document.getElementById("ram-bar").style.width = pct + "%";
+
+        if (!window.ramHistory) window.ramHistory = [];
+        window.ramHistory.push(pct);
+        if (window.ramHistory.length > 20) window.ramHistory.shift();
+        drawRamGraph();
+
+        const cpuPct = data.host.cpu_pct !== undefined ? data.host.cpu_pct : 0;
+        document.getElementById("cpu-val").textContent = cpuPct.toFixed(1) + "%";
+        document.getElementById("cpu-big").textContent = cpuPct.toFixed(1) + "%";
+        document.getElementById("cpu-bar").style.width = Math.min(100, Math.max(0, cpuPct)) + "%";
+
+        if (!window.cpuHistory) window.cpuHistory = [];
+        window.cpuHistory.push(cpuPct);
+        if (window.cpuHistory.length > 20) window.cpuHistory.shift();
+        drawCpuGraph();
+
         document.getElementById("updated").textContent =
           `Last updated ${new Date().toLocaleTimeString()}`;
       } catch (err) {
@@ -186,6 +574,288 @@
         document.getElementById("mc-status").className = "badge down";
       }
     }
+
+    async function refresh() {
+      await Promise.allSettled([refreshStatus(), refreshLogs()]);
+    }
+
+    function drawRamGraph() {
+      const canvas = document.getElementById("ram-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const history = window.ramHistory || [];
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (history.length < 2) return;
+
+      const styles = getComputedStyle(document.documentElement);
+      const step = canvas.width / (20 - 1);
+      ctx.strokeStyle = styles.getPropertyValue("--accent-bright").trim() || "#d96b43";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+
+      for (let i = 0; i < history.length; i++) {
+        const x = i * step;
+        const y = canvas.height - (history[i] / 100) * (canvas.height - 10) - 5;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Fill area under graph
+      ctx.lineTo((history.length - 1) * step, canvas.height);
+      ctx.lineTo(0, canvas.height);
+      ctx.fillStyle = styles.getPropertyValue("--accent-fill").trim() || "rgba(217, 107, 67, 0.15)";
+      ctx.fill();
+    }
+
+    function drawCpuGraph() {
+      const canvas = document.getElementById("cpu-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const history = window.cpuHistory || [];
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (history.length < 2) return;
+
+      const step = canvas.width / (20 - 1);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+
+      for (let i = 0; i < history.length; i++) {
+        const x = i * step;
+        const y = canvas.height - (history[i] / 100) * (canvas.height - 10) - 5;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Fill area under graph
+      ctx.lineTo((history.length - 1) * step, canvas.height);
+      ctx.lineTo(0, canvas.height);
+      ctx.fillStyle = "rgba(56, 189, 248, 0.15)";
+      ctx.fill();
+    }
+
+    async function handleServiceClick(event) {
+      event.preventDefault();
+      const primaryUrl = event.currentTarget.href;
+      const fallbackUrl = event.currentTarget.getAttribute("data-fallback");
+      
+      if (event.shiftKey && fallbackUrl) {
+        window.open(fallbackUrl, "_blank");
+        return;
+      }
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 1200);
+
+      try {
+        await fetch(primaryUrl, { mode: 'no-cors', signal: controller.signal });
+        clearTimeout(timeoutId);
+        window.open(primaryUrl, "_blank");
+      } catch (err) {
+        clearTimeout(timeoutId);
+        if (fallbackUrl) {
+          window.open(fallbackUrl, "_blank");
+        } else {
+          window.open(primaryUrl, "_blank");
+        }
+      }
+    }
+
+    function createPillSwitch({ switchId, values, defaultValue, onChange }) {
+      const switchEl = document.getElementById(switchId);
+      const thumbEl = switchEl ? switchEl.querySelector('.pill-thumb') : null;
+      const buttons = switchEl ? Array.from(switchEl.querySelectorAll('.pill-btn')) : [];
+
+      let currentValue = defaultValue;
+      let currentThumbX = 0;
+      let pointerId = null;
+      let startX = 0;
+      let didDrag = false;
+      let suppressClick = false;
+
+      function getOffsets() {
+        if (!buttons.length) return values.map((_, i) => i * 30);
+        const baseLeft = buttons[0].offsetLeft;
+        return buttons.map((btn) => btn.offsetLeft - baseLeft);
+      }
+
+      function positionThumb(x, animate = true) {
+        if (!thumbEl) return;
+        currentThumbX = x;
+        if (!animate) {
+          thumbEl.style.transition = 'none';
+          thumbEl.style.transform = `translateX(${x}px)`;
+          thumbEl.offsetWidth;
+          thumbEl.style.transition = '';
+        } else {
+          thumbEl.style.transform = `translateX(${x}px)`;
+        }
+      }
+
+      function getNearestIndex(x, offsets) {
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        for (let i = 0; i < offsets.length; i++) {
+          const dist = Math.abs(x - offsets[i]);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestIdx = i;
+          }
+        }
+        return bestIdx;
+      }
+
+      function clientXToThumbX(clientX) {
+        const rect = switchEl.getBoundingClientRect();
+        const thumbWidth = thumbEl ? thumbEl.offsetWidth : 28;
+        const padLeft = buttons.length ? buttons[0].offsetLeft : 2;
+        const offsets = getOffsets();
+        const maxX = offsets[offsets.length - 1] ?? 60;
+        const rawX = clientX - rect.left - padLeft - thumbWidth / 2;
+        return Math.max(0, Math.min(maxX, rawX));
+      }
+
+      function setValue(val, options = {}) {
+        const { animate = true, moveThumb = true } = options;
+        const normalized = values.includes(String(val)) ? String(val) : defaultValue;
+        currentValue = normalized;
+        onChange(normalized);
+        buttons.forEach((btn) => {
+          const isActive = btn.getAttribute('data-switch-value') === normalized;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-checked', String(isActive));
+        });
+        if (moveThumb) {
+          const offsets = getOffsets();
+          const idx = values.indexOf(normalized);
+          positionThumb(offsets[idx >= 0 ? idx : 0], animate);
+        }
+      }
+
+      if (switchEl) {
+        buttons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (suppressClick) return;
+            setValue(btn.getAttribute('data-switch-value'));
+          });
+        });
+
+        switchEl.addEventListener('keydown', (e) => {
+          if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+          e.preventDefault();
+          const idx = values.indexOf(currentValue);
+          const delta = e.key === 'ArrowRight' ? 1 : -1;
+          const nextIdx = (idx + delta + values.length) % values.length;
+          setValue(values[nextIdx]);
+          buttons[nextIdx]?.focus();
+        });
+
+        switchEl.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          pointerId = e.pointerId;
+          startX = e.clientX;
+          didDrag = false;
+        });
+
+        switchEl.addEventListener('pointermove', (e) => {
+          if (pointerId !== e.pointerId) return;
+          if (!didDrag && Math.abs(e.clientX - startX) >= 4) {
+            didDrag = true;
+            switchEl.classList.add('dragging');
+            try { switchEl.setPointerCapture(e.pointerId); } catch (_) {}
+          }
+          if (!didDrag) return;
+          const x = clientXToThumbX(e.clientX);
+          positionThumb(x, true);
+          const offsets = getOffsets();
+          const nearestVal = values[getNearestIndex(x, offsets)];
+          if (nearestVal !== currentValue) {
+            setValue(nearestVal, { moveThumb: false });
+          }
+        });
+
+        function finishDrag(e) {
+          if (pointerId !== e.pointerId) return;
+          const wasDragging = didDrag;
+          pointerId = null;
+          didDrag = false;
+          switchEl.classList.remove('dragging');
+          if (switchEl.hasPointerCapture?.(e.pointerId)) {
+            try { switchEl.releasePointerCapture(e.pointerId); } catch (_) {}
+          }
+          if (wasDragging) {
+            suppressClick = true;
+            setTimeout(() => { suppressClick = false; }, 0);
+            const offsets = getOffsets();
+            const nearestVal = values[getNearestIndex(currentThumbX, offsets)];
+            setValue(nearestVal, { animate: true, moveThumb: true });
+          } else if (e.type === 'pointerup' && !e.target.closest('.pill-btn')) {
+            const offsets = getOffsets();
+            const x = clientXToThumbX(e.clientX);
+            setValue(values[getNearestIndex(x, offsets)]);
+          }
+        }
+
+        switchEl.addEventListener('pointerup', finishDrag);
+        switchEl.addEventListener('pointercancel', finishDrag);
+      }
+
+      return { setValue };
+    }
+
+    const themeSwitch = createPillSwitch({
+      switchId: 'theme-switch',
+      values: ['light', 'system', 'dark'],
+      defaultValue: 'system',
+      onChange: (theme) => {
+        if (theme === 'system') {
+          localStorage.removeItem('athena_theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+        } else {
+          localStorage.setItem('athena_theme', theme);
+          document.documentElement.setAttribute('data-theme', theme);
+        }
+        drawRamGraph();
+      },
+    });
+
+    function setTheme(theme, options) {
+      themeSwitch.setValue(theme, options);
+    }
+
+    // Load saved theme preference on startup
+    const savedTheme = localStorage.getItem('athena_theme');
+    themeSwitch.setValue(savedTheme || 'system', { animate: false });
+
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+      if (!localStorage.getItem('athena_theme')) {
+        document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+        drawRamGraph();
+      }
+    });
+
+    const gridSwitch = createPillSwitch({
+      switchId: 'grid-switch',
+      values: ['1', '2', '3'],
+      defaultValue: '2',
+      onChange: (cols) => {
+        document.documentElement.style.setProperty('--grid-cols', cols);
+        localStorage.setItem('athena_grid_cols', cols);
+      },
+    });
+
+    function setGridCols(cols, options) {
+      gridSwitch.setValue(cols, options);
+    }
+
+    // Load saved grid preference on startup
+    const savedCols = localStorage.getItem('athena_grid_cols');
+    gridSwitch.setValue(savedCols || '2', { animate: false });
 
     refresh();
     setInterval(refresh, 10000);

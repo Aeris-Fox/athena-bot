@@ -29,6 +29,7 @@ RCON_TIMEOUT = float(os.getenv("RCON_TIMEOUT", "4.0"))
 
 WEB_HOST = os.getenv("WEB_HOST", "0.0.0.0").strip()
 WEB_PORT = int(os.getenv("WEB_PORT", "8080"))
+MC_LOG_PATH = Path(os.getenv("MC_LOG_PATH", "/data/logs/latest.log"))
 
 
 def parse_admin_ids(raw: str) -> set[int]:
@@ -43,10 +44,12 @@ def parse_admin_ids(raw: str) -> set[int]:
 ADMIN_USER_IDS = parse_admin_ids(ADMIN_USER_IDS_RAW)
 
 
-def get_host_stats() -> dict[str, float]:
+def get_host_stats() -> dict[str, Any]:
     load_1m = 0.0
     mem_used_gb = 0.0
     mem_total_gb = 0.0
+    cpu_pct = 0.0
+    public_ip = "10.0.0.3"
     try:
         with open("/proc/loadavg", "r", encoding="utf-8") as f:
             load_1m = float(f.read().split()[0])
@@ -60,13 +63,68 @@ def get_host_stats() -> dict[str, float]:
         avail_kb = meminfo.get("MemAvailable", 0)
         mem_total_gb = round(total_kb / 1024 / 1024, 1)
         mem_used_gb = round(max(0, total_kb - avail_kb) / 1024 / 1024, 1)
+
+        num_cpus = 1
+        with open("/proc/cpuinfo", "r", encoding="utf-8") as f:
+            num_cpus = max(1, sum(1 for line in f if line.startswith("processor")))
+        cpu_pct = round(min(100.0, max(0.0, (load_1m / num_cpus) * 100.0)), 1)
     except OSError:
         pass
+
+    try:
+        import urllib.request
+        req = urllib.request.urlopen("https://api.ipify.org", timeout=1.5)
+        public_ip = req.read().decode("utf-8").strip()
+    except Exception:
+        try:
+            import socket
+            public_ip = socket.gethostbyname(socket.gethostname())
+        except Exception:
+            pass
+
     return {
         "load_1m": load_1m,
         "mem_used_gb": mem_used_gb,
         "mem_total_gb": mem_total_gb,
+        "cpu_pct": cpu_pct,
+        "public_ip": public_ip,
     }
+
+
+def read_minecraft_logs(max_lines: int = 150) -> dict[str, Any]:
+    """Read the trailing lines from the configured Minecraft server log file."""
+    max_lines = max(1, min(500, max_lines))
+    if not MC_LOG_PATH.is_file():
+        return {
+            "available": False,
+            "path": str(MC_LOG_PATH),
+            "lines": [],
+            "error": f"Log file not found at {MC_LOG_PATH}",
+        }
+    try:
+        chunk_bytes = 262_144
+        file_size = MC_LOG_PATH.stat().st_size
+        with MC_LOG_PATH.open("rb") as f:
+            offset = max(0, file_size - chunk_bytes)
+            f.seek(offset)
+            raw = f.read()
+        text = raw.decode("utf-8", errors="replace")
+        lines = text.splitlines()
+        if offset > 0 and lines:
+            lines = lines[1:]
+        return {
+            "available": True,
+            "path": str(MC_LOG_PATH),
+            "lines": lines[-max_lines:],
+            "error": None,
+        }
+    except OSError as exc:
+        return {
+            "available": False,
+            "path": str(MC_LOG_PATH),
+            "lines": [],
+            "error": str(exc),
+        }
 
 
 class RconClient:
@@ -245,12 +303,23 @@ class AthenaBot(commands.Bot):
             }
         )
 
+    async def handle_api_logs(self, request: web.Request) -> web.Response:
+        raw_lines = request.query.get("lines", "150")
+        try:
+            max_lines = int(raw_lines)
+        except ValueError:
+            max_lines = 150
+        loop = asyncio.get_running_loop()
+        payload = await loop.run_in_executor(None, read_minecraft_logs, max_lines)
+        return web.json_response(payload)
+
     async def start_web_server(self) -> None:
         app = web.Application()
         app.router.add_get("/", self.handle_index)
         app.router.add_get("/manifest.json", self.handle_manifest)
         app.router.add_get("/sw.js", self.handle_sw)
         app.router.add_get("/api/status", self.handle_api_status)
+        app.router.add_get("/api/logs", self.handle_api_logs)
 
         self.web_runner = web.AppRunner(app)
         await self.web_runner.setup()
