@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#36013f" />
+  <title>ATHENA // ATH-001</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #0d0914;
+      --card: #171123;
+      --accent: #36013f;
+      --accent-bright: #9d4edd;
+      --text: #f3e8ff;
+      --muted: #a799b7;
+      --ok: #22c55e;
+      --down: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 1rem;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    header {
+      background: linear-gradient(135deg, var(--accent), #1f0a29);
+      border: 1px solid #4c1d66;
+      border-radius: 14px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1rem;
+    }
+    .service-bar {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      padding: 0.25rem 0.1rem 0.65rem;
+      margin-bottom: 0.75rem;
+    }
+    .svc-link {
+      flex: 0 0 auto;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid #3c2459;
+      border-radius: 999px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .svc-link:hover,
+    .svc-link:focus-visible {
+      background: var(--accent);
+      border-color: var(--accent-bright);
+      outline: none;
+    }
+    .header-tiles {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+    }
+    .tile-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      text-decoration: none;
+      color: var(--text);
+      background: rgba(13, 9, 20, 0.65);
+      border: 1px solid #692982;
+      border-radius: 10px;
+      padding: 0.55rem 0.6rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .tile-link:hover,
+    .tile-link:focus-visible {
+      background: var(--accent);
+      border-color: var(--accent-bright);
+      transform: translateY(-1px);
+      outline: none;
+    }
+    header h1 { font-size: 1.15rem; letter-spacing: 0.06em; }
+    header p { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+    .grid { display: grid; gap: 0.9rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid #2b2040;
+      border-radius: 14px;
+      padding: 1rem 1.2rem;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; }
+    .label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .badge {
+      font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.6rem;
+      border-radius: 999px; background: #261b38;
+    }
+    .badge.ok { color: var(--ok); }
+    .badge.down { color: var(--down); }
+    .big { font-size: 1.8rem; font-weight: 700; margin: 0.5rem 0; }
+    .players { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+    .pill {
+      background: #28193d; border: 1px solid #4a2673;
+      padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.85rem;
+    }
+    footer { text-align: center; font-size: 0.75rem; color: var(--muted); margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ECLIPSE CORPORATION // ATH-001</h1>
+    <p>Lexie's Create+ Experimental Telemetry</p>
+    <div class="header-tiles" aria-label="Mango Services">
+     <a class="tile-link" href="https://lexnet.home.arpa/homarr/" target="_blank" rel="noopener noreferrer">Homarr</a>
+     <a class="tile-link" href="https://lexnet.home.arpa/jellyfin/" target="_blank" rel="noopener noreferrer">Jellyfin</a>
+     <a class="tile-link" href="https://lexnet.home.arpa/seerr/" target="_blank" rel="noopener noreferrer">Seerr</a>
+     <a class="tile-link" href="https://lexnet.home.arpa/sonarr/" target="_blank" rel="noopener noreferrer">Sonarr</a>
+     <a class="tile-link" href="https://lexnet.home.arpa/radarr/" target="_blank" rel="noopener noreferrer">Radarr</a>
+     <a class="tile-link" href="https://lexnet.home.arpa/lidarr/" target="_blank" rel="noopener noreferrer">Lidarr</a>
+     <a class="tile-link" href="https://lexnet.home.arpa/prowlarr/" target="_blank" rel="noopener noreferrer">Prowlarr</a>
+     <a class="tile-link" href="https://lexnet.home.arpa/qbittorrent/" target="_blank" rel="noopener noreferrer">qBittorrent</a>
+     <a class="tile-link" href="https://lexnet.home.arpa/bazarr/" target="_blank" rel="noopener noreferrer">Bazarr</a>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <div class="row">
+        <span class="label">Minecraft Server</span>
+        <span id="mc-status" class="badge">CHECKING...</span>
+      </div>
+      <div id="mc-count" class="big">-- / --</div>
+      <div class="label">Active Players</div>
+      <div id="mc-players" class="players"><span class="muted">None online</span></div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <span class="label">Host // mango</span>
+        <span id="host-load" class="badge">Load --</span>
+      </div>
+      <div id="host-ram" class="big">-- / -- GB</div>
+      <div class="label">System Memory Used</div>
+    </section>
+  </main>
+
+  <footer id="updated">Syncing telemetry...</footer>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(console.error);
+    }
+
+    async function refresh() {
+      try {
+        const res = await fetch("./api/status", { cache: "no-store" });
+        const data = await res.json();
+        const mc = data.minecraft;
+        const badge = document.getElementById("mc-status");
+        badge.textContent = mc.online ? "ONLINE" : "OFFLINE";
+        badge.className = "badge " + (mc.online ? "ok" : "down");
+
+        document.getElementById("mc-count").textContent =
+          mc.online ? `${mc.player_count} / ${mc.max_players} Players` : "Unavailable";
+
+        const list = document.getElementById("mc-players");
+        list.innerHTML = mc.players.length
+          ? mc.players.map((p) => `<span class="pill">${p}</span>`).join("")
+          : `<span style="color:var(--muted);font-size:0.85rem;">No players connected</span>`;
+
+        document.getElementById("host-load").textContent = `Load ${data.host.load_1m.toFixed(2)}`;
+        document.getElementById("host-ram").textContent =
+          `${data.host.mem_used_gb} / ${data.host.mem_total_gb} GB`;
+        document.getElementById("updated").textContent =
+          `Last updated ${new Date().toLocaleTimeString()}`;
+      } catch (err) {
+        document.getElementById("mc-status").textContent = "LINK ERROR";
+        document.getElementById("mc-status").className = "badge down";
+      }
+    }
+
+    refresh();
+    setInterval(refresh, 10000);
+  </script>
+</body>
+</html>
